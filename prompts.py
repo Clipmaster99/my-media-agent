@@ -29,7 +29,7 @@ Current Section: {section}
   - Religious/political/communal controversy, racism, caste slurs.
 - **Media-Specific Flags**:
   - **File-Host Video/Collection Post in Pics-Adult / Pics-Xclusive** -> action: `"Move to Pics-Collection"`. Look for video metadata like `mp4`, `mkv`, `Size:`, `Resolution:`, `Duration:` paired with file-host links.
-  - **Click-to-Pay / Pay-per-Click Post** (unless in Pics-Collection) -> action: `"Move to Trash"`. Look for pay-per-click shorteners, paid Telegram/WhatsApp/UPI/QR unlock requests, "DM for paid", etc.
+  - **Click-to-Pay / Pay-per-Click Post** (unless in Pics-Collection) -> action: `"Move to Trash"`. Look for pay-per-click hosts/shorteners (e.g. `loadme.cc`, `ouo.io`, `shrinkme.io`, `gplinks`, etc.), archive/pic-pack posts with `PICS: ... SIZE: ...` and `.zip`/`.rar` links on paid hosts, paid Telegram/WhatsApp/UPI/QR unlock requests, "DM for paid", etc.
 
 ### PART 4: OUTPUT FORMAT (STRICT JSON)
 Return ONLY a valid JSON object: `{"violations": [...]}`.
