@@ -283,6 +283,7 @@ def run_media_agent(
 
     images_to_check = image_items[:max_images_to_scan]
     unfetched_images = []
+    images_inspected_count = 0
     if api_key and api_key != "demo-mode" and images_to_check:
         img_batch_size = 4
         total_img_batches = (len(images_to_check) + img_batch_size - 1) // img_batch_size
@@ -302,6 +303,7 @@ def run_media_agent(
                 else:
                     unfetched_images.append(item["url"])
             if valid_chunk:
+                images_inspected_count += len(valid_chunk)
                 res = _call_gemini(parts, api_key=api_key, preferred_model=model_name)
                 for v in res.get("violations", []):
                     v_idx = v.get("image_index")
@@ -347,7 +349,7 @@ def run_media_agent(
         "scanned_range": f"{thread_data.get('start_page', 1)}–{thread_data.get('end_page', 1)}",
         "posts_scanned": len(posts),
         "total_images": total_images,
-        "images_inspected": len(images_to_check) - len(unfetched_images),
+        "images_inspected": images_inspected_count,
         "unfetched_images": len(unfetched_images),
         "xclusive_checked": xclusive_checked,
         "violations": all_violations
