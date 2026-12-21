@@ -26,7 +26,8 @@ ACTION_BADGES = {
 PAY_PER_CLICK_DOMAINS = (
     "ouo.io", "ouo.press", "shrinkme.io", "exe.io", "gplinks.", "linkvertise.",
     "adf.ly", "za.gl", "fc.lc", "droplink.", "tnlink.", "mdisk.", "earn4link",
-    "up4cash", "shorte.st", "bc.vc", "clk.sh", "shrinkearn"
+    "up4cash", "shorte.st", "bc.vc", "clk.sh", "shrinkearn", "loadme.cc",
+    "cuty.io", "work.ink", "modsfire.", "up4ever."
 )
 
 FILE_HOST_DOMAINS = (
