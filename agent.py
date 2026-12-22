@@ -232,8 +232,19 @@ def run_media_agent(
     section = section_override or thread_data.get("section") or "Pics-Adult"
     posts = thread_data.get("posts", []) or []
     post_map = {p.get("post_id", ""): p for p in posts}
+    thread_starter = (thread_data.get("thread_starter") or "").strip()
 
-    total_images = sum(len(p.get("image_urls", [])) for p in posts)
+    # Only include pictures posted by the Thread Starter (ignore viewer comment pictures)
+    ts_image_items = []
+    for p in posts:
+        author = (p.get("author") or "").strip()
+        if thread_starter and thread_starter.lower() != "unknown" and author.lower() != thread_starter.lower():
+            continue
+        for img_url in p.get("image_urls", []):
+            if img_url and not img_url.strip().lower().startswith("data:"):
+                ts_image_items.append({"post_id": p.get("post_id"), "url": img_url})
+
+    total_images = len(ts_image_items)
     all_violations = []
     seen_keys = set()
 
@@ -280,12 +291,8 @@ def run_media_agent(
             for v in res.get("violations", []):
                 _add_violation(v)
 
-    # 3. AI Image Vision Review (up to max_images_to_scan images, 4 per API call)
-    image_items = []
-    for p in posts:
-        for img_url in p.get("image_urls", []):
-            if img_url and not img_url.strip().lower().startswith("data:"):
-                image_items.append({"post_id": p.get("post_id"), "url": img_url})
+    # 3. AI Image Vision Review (TS pictures only, up to max_images_to_scan images, 4 per API call)
+    image_items = ts_image_items
 
     images_to_check = image_items[:max_images_to_scan]
     unfetched_images = []
