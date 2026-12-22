@@ -61,9 +61,22 @@ def append_media_entry(
     ts_name: str,
     pages_scanned: str,
     violation_summary: str,
-    github_token: str = ""
+    github_token: str = "",
+    violations: list = None,
+    stats: dict = None
 ) -> bool:
     now_ist = datetime.now(IST).strftime("%d-%b-%Y %I:%M %p")
+    entry_payload = {
+        "title": title,
+        "thread_link": thread_link,
+        "section": section,
+        "ts_name": ts_name,
+        "pages_scanned": pages_scanned,
+        "violation_summary": violation_summary,
+        "review_date": now_ist,
+        "stats": stats or {},
+        "violations": violations or []
+    }
 
     if github_token:
         try:
@@ -76,16 +89,7 @@ def append_media_entry(
                     raise
 
             next_sr = (entries[-1].get("sr_no", len(entries)) + 1) if entries else 1
-            entries.append({
-                "sr_no": next_sr,
-                "title": title,
-                "thread_link": thread_link,
-                "section": section,
-                "ts_name": ts_name,
-                "pages_scanned": pages_scanned,
-                "violation_summary": violation_summary,
-                "review_date": now_ist
-            })
+            entries.append({"sr_no": next_sr, **entry_payload})
 
             encoded = base64.b64encode(
                 json.dumps(entries, indent=2, ensure_ascii=False).encode("utf-8")
@@ -111,16 +115,7 @@ def append_media_entry(
 
     entries = load_media_log("")
     next_sr = (entries[-1].get("sr_no", len(entries)) + 1) if entries else 1
-    entries.append({
-        "sr_no": next_sr,
-        "title": title,
-        "thread_link": thread_link,
-        "section": section,
-        "ts_name": ts_name,
-        "pages_scanned": pages_scanned,
-        "violation_summary": violation_summary,
-        "review_date": now_ist
-    })
+    entries.append({"sr_no": next_sr, **entry_payload})
     try:
         with open(LOCAL_FALLBACK, "w", encoding="utf-8") as f:
             json.dump(entries, f, indent=2, ensure_ascii=False)
