@@ -52,6 +52,7 @@ Current Section: {section}
 - In **Pics-Adult**, **Pics-Xclusive**, **Pics-Collection**: Consensual adult XXX/nude heterosexual pictures, solo female pictures, and she-male with female pictures are **100% ALLOWED**.
 - **AI-generated images** (fantasy art, avatars, fictional AI-generated people) are **ALLOWED**, as long as they do NOT manipulate a real person's or celebrity/actor's likeness.
 - In **Pics-Glam**: Non-sexual glamour/fashion pictures are ALLOWED.
+- **IMPORTANT**: If an image is completely blank, solid black/white, corrupted, a 1x1 placeholder, or too blurry/small to clearly identify content, **DO NOT flag it**—skip it silently. Never guess or hallucinate a violation on an unreadable/blank image.
 
 ### PART 3: WHAT IS NOT ALLOWED IN PICTURES (FLAG ONLY GENUINE VIOLATIONS)
 1. **Underage / Minor (Rule B)**: Any person who appears under 18 years old in a sexual, nude, or exploitative context. -> action: `"Rule Breakage (Delete / Warn)"`
