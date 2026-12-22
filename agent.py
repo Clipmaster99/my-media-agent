@@ -167,7 +167,9 @@ def _heuristic_post_checks(posts: list, section: str) -> list:
 
 
 def _fetch_image_b64(url: str) -> tuple[str, str] | tuple[None, None]:
-    """Downloads an image URL and returns (base64_str, mime_type)."""
+    """Downloads an image URL and returns (base64_str, mime_type). Skips data: URIs and tiny placeholders."""
+    if not url or url.strip().lower().startswith("data:"):
+        return None, None
     try:
         req = urllib.request.Request(
             url,
@@ -182,7 +184,8 @@ def _fetch_image_b64(url: str) -> tuple[str, str] | tuple[None, None]:
             if not ctype.startswith("image/"):
                 return None, None
             raw = resp.read(6 * 1024 * 1024)  # 6 MB cap per image
-            if not raw:
+            # Skip tiny 1x1 tracking pixels / lazy-load placeholders / small icons (< 2.5 KB)
+            if not raw or len(raw) < 2500:
                 return None, None
             return base64.b64encode(raw).decode("ascii"), ctype
     except Exception:
@@ -190,20 +193,21 @@ def _fetch_image_b64(url: str) -> tuple[str, str] | tuple[None, None]:
 
 
 def _reverse_image_search_serpapi(image_url: str, serpapi_key: str) -> list:
-    """Uses SerpApi Google Lens (free tier) to see if an image was posted elsewhere online."""
-    if not serpapi_key:
+    """Uses SerpApi Google Lens (exact_matches only) to check if the exact image was posted elsewhere online."""
+    if not serpapi_key or not image_url or image_url.strip().lower().startswith("data:"):
         return []
     try:
         params = urllib.parse.urlencode({
             "engine": "google_lens",
             "url": image_url,
+            "type": "exact_matches",
             "api_key": serpapi_key
         })
         req = urllib.request.Request(f"https://serpapi.com/search.json?{params}", method="GET")
         with urllib.request.urlopen(req, timeout=25) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         matches = []
-        for item in data.get("visual_matches", [])[:8]:
+        for item in data.get("exact_matches", [])[:8]:
             link = item.get("link", "")
             title = item.get("title", "")
             if link and "xforum.live" not in link.lower():
@@ -280,7 +284,8 @@ def run_media_agent(
     image_items = []
     for p in posts:
         for img_url in p.get("image_urls", []):
-            image_items.append({"post_id": p.get("post_id"), "url": img_url})
+            if img_url and not img_url.strip().lower().startswith("data:"):
+                image_items.append({"post_id": p.get("post_id"), "url": img_url})
 
     images_to_check = image_items[:max_images_to_scan]
     unfetched_images = []
